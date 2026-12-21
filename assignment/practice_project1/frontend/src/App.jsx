@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -6,6 +6,33 @@ import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
+  const [backendStatus, setBackendStatus] = useState('checking')
+
+  useEffect(() => {
+    let active = true
+
+    fetch('/api/status')
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Backend returned ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((data) => {
+        if (active) {
+          setBackendStatus(data.status === 'ok' ? 'connected' : 'error')
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setBackendStatus('unavailable')
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <>
@@ -19,6 +46,13 @@ function App() {
           <h1>Get started</h1>
           <p>
             Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          </p>
+          <p className="backend-status" data-state={backendStatus} role="status" aria-live="polite">
+            <span className="status-dot" aria-hidden="true" />
+            {backendStatus === 'checking' && 'Checking backend connection...'}
+            {backendStatus === 'connected' && 'Backend connected'}
+            {backendStatus === 'error' && 'Backend returned an unexpected status'}
+            {backendStatus === 'unavailable' && 'Backend unavailable. Start the backend and try again.'}
           </p>
         </div>
         <button

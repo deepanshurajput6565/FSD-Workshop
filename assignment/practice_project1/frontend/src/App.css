@@ -17,6 +17,30 @@
   }
 }
 
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.backend-status[data-state='connected'] .status-dot {
+  background: #16a34a;
+}
+
+.backend-status[data-state='error'] .status-dot,
+.backend-status[data-state='unavailable'] .status-dot {
+  background: #dc2626;
+}
+
 .hero {
   position: relative;
 
